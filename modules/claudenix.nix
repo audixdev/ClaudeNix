@@ -1,3 +1,6 @@
+# ClaudeNix module for NixOS
+# This module installs the Claude Desktop application and its dependencies, and optionally installs QEMU and loads the vsock kernel module for Cowork support.
+# General Public License v3.0 or later (GPL-3.0-or-later)
 self:
 {
   config,

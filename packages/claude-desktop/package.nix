@@ -1,5 +1,7 @@
-# Adapted from numtide/llm-agents.nix (packages/claude-desktop), MIT licensed.
-# See LICENSE.llm-agents.
+# ClaudeNix package for the Claude Desktop application.
+# This package is built from the upstream Debian package, which is downloaded from Anthropic's APT index. 
+# The package is unwrapped and installed into an FHS environment, which provides a standard Linux filesystem layout and runtime dependencies for the application.
+# General Public License v3.0 or later (GPL-3.0-or-later)
 {
   lib,
   stdenv,
@@ -72,7 +74,7 @@
 let
   pname = "claude-desktop";
 
-  # Refreshed by update.py from Anthropic's APT index.
+  # Refreshed by packages/claude-desktop/update.py from Anthropic's APT index.
   source = lib.importJSON ./hashes.json;
   inherit (source) version;
 

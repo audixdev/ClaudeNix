@@ -79,7 +79,7 @@ sudo nixos-rebuild switch --flake .
 ## Maintaining
 
 A [GitHub Actions workflow](.github/workflows/update.yml) checks Anthropic's APT
-repository every day. When there is a new release it updates `hashes.json`,
+repository every day. When there is a new release it updates `packages/claude-desktop/hashes.json`,
 checks that the package still builds, and pushes the commit. It also publishes a
 [release](https://github.com/audixdev/ClaudeNix/releases) for each new version.
 
@@ -99,10 +99,10 @@ nix flake update
 | File | Purpose |
 |---|---|
 | `flake.nix` | Flake outputs |
-| `module.nix` | The `programs.claudenix` NixOS module |
-| `package.nix` | How the `.deb` is turned into a Nix package |
-| `hashes.json` | Pinned version, URL and hash |
-| `update.py` | Updates `hashes.json` |
+| `modules/claudenix.nix` | The `programs.claudenix` NixOS module |
+| `packages/claude-desktop/package.nix` | How the `.deb` is turned into a Nix package |
+| `packages/claude-desktop/hashes.json` | Pinned version, URL and hash |
+| `packages/claude-desktop/update.py` | Updates `packages/claude-desktop/hashes.json` |
 
 ## License
 

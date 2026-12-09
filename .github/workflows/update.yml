@@ -23,13 +23,13 @@ jobs:
       - name: Check for a new release
         id: check
         run: |
-          python3 update.py
-          if git diff --quiet hashes.json; then
+          python3 packages/claude-desktop/update.py
+          if git diff --quiet packages/claude-desktop/hashes.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "version=$(jq -r .version hashes.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version packages/claude-desktop/hashes.json)" >> "$GITHUB_OUTPUT"
 
       # Checked separately from "changed", so the first run, a manual version
       # bump, or a previously failed release still gets one.
@@ -57,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "claude-desktop: update to $VERSION" hashes.json
+          git commit -m "claude-desktop: update to $VERSION" packages/claude-desktop/hashes.json
           git push
 
       - name: Create release

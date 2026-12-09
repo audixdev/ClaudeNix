@@ -20,7 +20,7 @@
           ];
       };
 
-      claude-desktop = pkgs.callPackage ./package.nix { };
+      claude-desktop = pkgs.callPackage ./packages/claude-desktop/package.nix { };
     in
     {
       packages.${system} = {
@@ -28,13 +28,13 @@
         default = claude-desktop;
       };
 
-      nixosModules.default = import ./module.nix self;
+      nixosModules.default = import ./modules/claudenix.nix self;
 
       apps.${system}.update = {
         type = "app";
         program = nixpkgs.lib.getExe (
           pkgs.writeShellScriptBin "claudenix-update" ''
-            exec ${pkgs.python3}/bin/python3 ${./update.py} "$@"
+            exec ${pkgs.python3}/bin/python3 ${./packages/claude-desktop/update.py} "$@"
           ''
         );
         meta.description = "Update hashes.json to the latest Claude Desktop release";
