@@ -29,17 +29,46 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+          echo "version=$(jq -r .version hashes.json)" >> "$GITHUB_OUTPUT"
 
-      # Only push versions that actually build.
+      # Checked separately from "changed", so the first run, a manual version
+      # bump, or a previously failed release still gets one.
+      - name: Check for a missing release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Only push and release versions that actually build.
       - name: Build
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.changed == 'true' || steps.release.outputs.missing == 'true'
         run: nix build --print-build-logs .#claude-desktop
 
       - name: Commit and push
         if: steps.check.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
         run: |
-          version=$(jq -r .version hashes.json)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "claude-desktop: update to $version" hashes.json
+          git commit -m "claude-desktop: update to $VERSION" hashes.json
           git push
+
+      - name: Create release
+        if: steps.release.outputs.missing == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          gh release create "v$VERSION" \
+            --target "$(git rev-parse HEAD)" \
+            --title "Claude Desktop $VERSION" \
+            --notes "ClaudeNix now supports Claude Desktop $VERSION.
+
+          Update with \`nix flake update claudenix\`, then rebuild your system."

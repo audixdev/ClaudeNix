@@ -80,7 +80,8 @@ sudo nixos-rebuild switch --flake .
 
 A [GitHub Actions workflow](.github/workflows/update.yml) checks Anthropic's APT
 repository every day. When there is a new release it updates `hashes.json`,
-checks that the package still builds, and pushes the commit.
+checks that the package still builds, and pushes the commit. It also publishes a
+[release](https://github.com/audixdev/ClaudeNix/releases) for each new version.
 
 To run it by hand, open **Actions → Update Claude Desktop → Run workflow** on
 GitHub. Or locally, from the repository root:
