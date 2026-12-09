@@ -1,0 +1,45 @@
+name: Update Claude Desktop
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # daily, 06:17 UTC
+  workflow_dispatch: # the "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Check for a new release
+        id: check
+        run: |
+          python3 update.py
+          if git diff --quiet hashes.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Only push versions that actually build.
+      - name: Build
+        if: steps.check.outputs.changed == 'true'
+        run: nix build --print-build-logs .#claude-desktop
+
+      - name: Commit and push
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          version=$(jq -r .version hashes.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "claude-desktop: update to $version" hashes.json
+          git push

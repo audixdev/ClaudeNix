@@ -1,1 +1,109 @@
 # ClaudeNix
+
+Claude Desktop for NixOS, packaged from Anthropic's official Linux `.deb`.
+
+This is an unofficial project and is not affiliated with Anthropic. Claude
+Desktop is proprietary software; this repository contains no Anthropic code or
+binaries, only the instructions to download and run them.
+
+Supports `x86_64-linux` only. *For now..*
+
+## Install
+
+Add the input to your `flake.nix`, and pass `inputs` on to your modules:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    claudenix.url = "github:audixdev/ClaudeNix";
+  };
+
+  outputs = { nixpkgs, ... }@inputs: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      specialArgs = { inherit inputs; };
+      modules = [ ./configuration.nix ];
+    };
+  };
+}
+```
+
+Then in `configuration.nix` (or any other module):
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.claudenix.nixosModules.default ];
+
+  programs.claudenix.enable = true;
+}
+```
+
+Rebuild, and Claude shows up in your application menu.
+
+To try it without installing:
+
+```bash
+nix run github:audixdev/ClaudeNix
+```
+
+## Options
+
+| Option | Default | Description |
+|---|---|---|
+| `programs.claudenix.enable` | `false` | Install Claude Desktop. |
+| `programs.claudenix.cowork.enable` | `true` | Install QEMU and load `vhost_vsock` for Cowork. Needs a CPU with virtualisation (KVM). Set to `false` to save disk space. |
+| `programs.claudenix.package` | this flake's package | Override the package. |
+
+To always pass extra flags to the app:
+
+```nix
+programs.claudenix.package =
+  inputs.claudenix.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+    commandLineArgs = "--ozone-platform=x11";
+  };
+```
+
+## Updating
+
+On your system, pull the latest version and rebuild:
+
+```bash
+nix flake update claudenix
+```
+
+```bash
+sudo nixos-rebuild switch --flake .
+```
+
+## Maintaining
+
+A [GitHub Actions workflow](.github/workflows/update.yml) checks Anthropic's APT
+repository every day. When there is a new release it updates `hashes.json`,
+checks that the package still builds, and pushes the commit.
+
+To run it by hand, open **Actions → Update Claude Desktop → Run workflow** on
+GitHub. Or locally, from the repository root:
+
+```bash
+nix run .#update
+```
+
+The workflow only updates Claude Desktop. Update `nixpkgs` now and then too:
+
+```bash
+nix flake update
+```
+
+| File | Purpose |
+|---|---|
+| `flake.nix` | Flake outputs |
+| `module.nix` | The `programs.claudenix` NixOS module |
+| `package.nix` | How the `.deb` is turned into a Nix package |
+| `hashes.json` | Pinned version, URL and hash |
+| `update.py` | Updates `hashes.json` |
+
+## License
+
+The packaging code in this repository is licensed under the
+[GPL-3.0](LICENSE). This does not cover Claude Desktop itself.
