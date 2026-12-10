@@ -6,7 +6,7 @@ This is an unofficial project and is not affiliated with Anthropic. Claude
 Desktop is proprietary software; this repository contains no Anthropic code or
 binaries, only the instructions to download and run them.
 
-Supports `x86_64-linux` only. *For now..*
+Supports `x86_64-linux` and `aarch64-linux`.
 
 ## Install
 
@@ -79,7 +79,7 @@ sudo nixos-rebuild switch --flake .
 ## Maintaining
 
 A [GitHub Actions workflow](.github/workflows/update.yml) checks Anthropic's APT
-repository every day. When there is a new release it updates `packages/claude-desktop/hashes.json`,
+repository every day. When a new release is out for every architecture, it updates `packages/claude-desktop/hashes.json`,
 checks that the package still builds, and pushes the commit. It also publishes a
 [release](https://github.com/audixdev/ClaudeNix/releases) for each new version.
 
@@ -101,7 +101,7 @@ nix flake update
 | `flake.nix` | Flake outputs |
 | `modules/claudenix.nix` | The `programs.claudenix` NixOS module |
 | `packages/claude-desktop/package.nix` | How the `.deb` is turned into a Nix package |
-| `packages/claude-desktop/hashes.json` | Pinned version, URL and hash |
+| `packages/claude-desktop/hashes.json` | Pinned version, and a URL and hash per architecture |
 | `packages/claude-desktop/update.py` | Updates `packages/claude-desktop/hashes.json` |
 
 ## License

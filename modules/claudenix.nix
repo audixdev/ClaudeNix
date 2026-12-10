@@ -19,7 +19,7 @@ in
       type = lib.types.package;
       default =
         self.packages.${pkgs.stdenv.hostPlatform.system}.default
-          or (throw "ClaudeNix only supports x86_64-linux");
+          or (throw "ClaudeNix only supports x86_64-linux and aarch64-linux");
       defaultText = lib.literalExpression "claudenix.packages.\${system}.default";
       description = "The Claude Desktop package to install.";
     };

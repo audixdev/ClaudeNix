@@ -75,15 +75,17 @@ let
   pname = "claude-desktop";
 
   # Refreshed by packages/claude-desktop/update.py from Anthropic's APT index.
-  source = lib.importJSON ./hashes.json;
-  inherit (source) version;
+  hashes = lib.importJSON ./hashes.json;
+  inherit (hashes) version;
+  system = stdenv.hostPlatform.system;
+  source = hashes.sources.${system} or (throw "claude-desktop: no upstream .deb for ${system}");
 
   meta = {
     description = "Desktop application for Claude.ai";
     homepage = "https://claude.ai";
     license = lib.licenses.unfree;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-    platforms = [ "x86_64-linux" ];
+    platforms = builtins.attrNames hashes.sources;
     mainProgram = "claude-desktop";
   };
 
@@ -124,11 +126,14 @@ let
     };
   };
 
-  # Cowork probes Debian's fixed firmware paths. QEMU itself comes from the host
-  # PATH (the NixOS module installs it), which keeps this closure smaller.
+  # Cowork probes Debian's fixed firmware paths: /usr/share/OVMF on x86_64,
+  # /usr/share/AAVMF on aarch64, where nixpkgs' OVMF already uses the AAVMF_*
+  # file names. QEMU itself comes from the host PATH (the NixOS module installs
+  # it), which keeps this closure smaller.
+  firmwareDir = if stdenv.hostPlatform.isAarch64 then "AAVMF" else "OVMF";
   coworkFirmware = runCommandLocal "claude-desktop-cowork-firmware" { } ''
-    mkdir -p $out/share/OVMF
-    ln -s ${OVMF.firmware} ${OVMF.variables} $out/share/OVMF/
+    mkdir -p $out/share/${firmwareDir}
+    ln -s ${OVMF.firmware} ${OVMF.variables} $out/share/${firmwareDir}/
   '';
 
   unwrapped = stdenv.mkDerivation {
