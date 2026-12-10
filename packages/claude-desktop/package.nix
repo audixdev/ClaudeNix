@@ -1,5 +1,5 @@
 # ClaudeNix package for the Claude Desktop application.
-# This package is built from the upstream Debian package, which is downloaded from Anthropic's APT index. 
+# This package is built from the upstream Debian package, which is downloaded from Anthropic's APT index.
 # The package is unwrapped and installed into an FHS environment, which provides a standard Linux filesystem layout and runtime dependencies for the application.
 # General Public License v3.0 or later (GPL-3.0-or-later)
 {

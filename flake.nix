@@ -40,6 +40,36 @@
         meta.description = "Update hashes.json to the latest Claude Desktop release";
       };
 
-      formatter.${system} = pkgs.nixfmt;
+      formatter.${system} = pkgs.nixfmt-tree;
+
+      checks.${system} = {
+        # Evaluate a minimal NixOS system with the module enabled, so option or
+        # config mistakes in the module fail `nix flake check`.
+        module =
+          let
+            nixos = nixpkgs.lib.nixosSystem {
+              inherit system;
+              modules = [
+                self.nixosModules.default
+                {
+                  programs.claudenix.enable = true;
+                  boot.loader.grub.enable = false;
+                  fileSystems."/" = {
+                    device = "nodev";
+                    fsType = "tmpfs";
+                  };
+                  system.stateVersion = "25.11";
+                }
+              ];
+            };
+            inherit (nixos) config;
+          in
+          assert builtins.elem claude-desktop config.environment.systemPackages;
+          assert builtins.elem "vhost_vsock" config.boot.kernelModules;
+          pkgs.runCommand "claudenix-module-check" { } ''
+            # Force the whole system to evaluate.
+            echo ${config.system.build.toplevel.drvPath} > $out
+          '';
+      };
     };
 }
