@@ -45,6 +45,8 @@
 
       nixosModules.default = import ./modules/claudenix.nix self;
 
+      homeModules.default = import ./modules/home-manager.nix self;
+
       apps = forAllSystems (
         { pkgs, ... }:
         {
@@ -95,6 +97,32 @@
             pkgs.runCommand "claudenix-module-check" { } ''
               # Force the whole system to evaluate, without building it.
               echo ${builtins.unsafeDiscardStringContext config.system.build.toplevel.drvPath} > $out
+            '';
+
+          # Evaluate the Home Manager module against a stub of the one option it
+          # sets, so mistakes fail `nix flake check` without depending on Home
+          # Manager itself.
+          home-manager-module =
+            let
+              hm = lib.evalModules {
+                specialArgs = { inherit pkgs; };
+                modules = [
+                  self.homeModules.default
+                  {
+                    options.home.packages = lib.mkOption {
+                      type = lib.types.listOf lib.types.package;
+                      default = [ ];
+                    };
+                    config.programs.claudenix.enable = true;
+                  }
+                ];
+              };
+              inherit (hm) config;
+            in
+            assert builtins.elem claude-desktop config.home.packages;
+            assert builtins.elem pkgs.qemu_kvm config.home.packages;
+            pkgs.runCommand "claudenix-home-manager-module-check" { } ''
+              echo ok > $out
             '';
         }
       );
