@@ -67,8 +67,8 @@
           assert builtins.elem claude-desktop config.environment.systemPackages;
           assert builtins.elem "vhost_vsock" config.boot.kernelModules;
           pkgs.runCommand "claudenix-module-check" { } ''
-            # Force the whole system to evaluate.
-            echo ${config.system.build.toplevel.drvPath} > $out
+            # Force the whole system to evaluate, without building it.
+            echo ${builtins.unsafeDiscardStringContext config.system.build.toplevel.drvPath} > $out
           '';
       };
     };
