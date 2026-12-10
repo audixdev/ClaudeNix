@@ -1,4 +1,16 @@
-# ClaudeNix
+<p align="center">
+  <img src="assets/logo.svg" alt="ClaudeNix logo" width="128">
+</p>
+
+<h1 align="center">ClaudeNix</h1>
+
+<p align="center">
+  <a href="https://github.com/audixdev/ClaudeNix/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/audixdev/ClaudeNix/ci.yml?branch=main&label=CI&logo=github" alt="CI"></a>
+  <a href="https://github.com/audixdev/ClaudeNix/releases/latest"><img src="https://img.shields.io/github/v/release/audixdev/ClaudeNix?label=Claude%20Desktop&color=d97757" alt="Claude Desktop version"></a>
+  <a href="https://nixos.wiki/wiki/Flakes"><img src="https://img.shields.io/badge/nix-flake-5277C3?logo=nixos&logoColor=white" alt="Nix flake"></a>
+  <img src="https://img.shields.io/badge/platforms-x86__64%20%7C%20aarch64-informational" alt="Platforms: x86_64, aarch64">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/audixdev/ClaudeNix" alt="License: GPL-3.0"></a>
+</p>
 
 Claude Desktop for NixOS, packaged from Anthropic's official Linux `.deb`.
 
