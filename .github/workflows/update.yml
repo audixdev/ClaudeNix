@@ -2,7 +2,9 @@ name: Update Claude Desktop
 
 on:
   schedule:
-    - cron: "17 6 * * *" # daily, 06:17 UTC
+    # 18:07/21:07 UTC to check for any morning/early-afternoon (US) drops (evening in Berlin).
+    # 00:07/04:07 UTC to check for end-of-day (US) drops; results ready before Berlin morning.
+    - cron: "7 0,4,18,21 * * *"
   workflow_dispatch: # the "Run workflow" button on the Actions tab
 
 permissions:
