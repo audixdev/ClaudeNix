@@ -7,20 +7,47 @@
 <p align="center">
   <a href="https://github.com/audixdev/ClaudeNix/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/audixdev/ClaudeNix/ci.yml?branch=main&label=CI&logo=github" alt="CI"></a>
   <a href="https://github.com/audixdev/ClaudeNix/releases/latest"><img src="https://img.shields.io/github/v/release/audixdev/ClaudeNix?label=Claude%20Desktop&color=d97757" alt="Claude Desktop version"></a>
-  <a href="https://nixos.wiki/wiki/Flakes"><img src="https://img.shields.io/badge/nix-flake-5277C3?logo=nixos&logoColor=white" alt="Nix flake"></a>
+  <a href="https://wiki.nixos.org/wiki/Flakes"><img src="https://img.shields.io/badge/nix-flake-5277C3?logo=nixos&logoColor=white" alt="Nix flake"></a>
   <img src="https://img.shields.io/badge/platforms-x86__64%20%7C%20aarch64-informational" alt="Platforms: x86_64, aarch64">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/audixdev/ClaudeNix" alt="License: GPL-3.0"></a>
 </p>
 
-Claude Desktop for NixOS, packaged from Anthropic's official Linux `.deb`.
+<p align="center">
+  Claude Desktop for NixOS, packaged from Anthropic's official Linux <code>.deb</code>.
+</p>
 
-This is an unofficial project and is not affiliated with Anthropic. Claude
-Desktop is proprietary software; this repository contains no Anthropic code or
-binaries, only the instructions to download and run them.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#options">Options</a> ·
+  <a href="#updating">Updating</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-Supports `x86_64-linux` and `aarch64-linux`.
+> [!NOTE]
+> This is an unofficial project and is not affiliated with Anthropic. Claude
+> Desktop is proprietary software; this repository contains no Anthropic code or
+> binaries, only the instructions to download and run them.
+
+## Features
+
+- **Up to date:** new releases are checked for several times a day.
+- **Two architectures:** `x86_64-linux` and `aarch64-linux`.
+- **NixOS and Home Manager modules:** one line to enable.
+- **Cowork support:** QEMU and firmware are set up for you.
+- **No `allowUnfree` needed:** the flake allows just this package.
+
+## Quick start
+
+Try it without installing (needs flakes enabled):
+
+```bash
+nix run github:audixdev/ClaudeNix
+```
 
 ## Install
+
+### NixOS
 
 Add the input to your `flake.nix`, and pass `inputs` on to your modules:
 
@@ -74,12 +101,6 @@ modules, so for Cowork also load `vhost_vsock` system-wide: on NixOS, set
 `sudo modprobe vhost_vsock` (add it to `/etc/modules-load.d/` to keep it
 across reboots).
 
-To try it without installing:
-
-```bash
-nix run github:audixdev/ClaudeNix
-```
-
 ## Options
 
 | Option | Default | Description |
@@ -115,21 +136,64 @@ Or, with standalone Home Manager:
 home-manager switch --flake .
 ```
 
+To stay on a particular version, point the input at a
+[release](https://github.com/audixdev/ClaudeNix/releases) tag:
+
+```nix
+claudenix.url = "github:audixdev/ClaudeNix/v<version>";
+```
+
+## Troubleshooting
+
+**The window is blurry, blank or misbehaves on Wayland.** Try running it through
+XWayland with the `--ozone-platform=x11` flag shown under [Options](#options).
+
+**Signing in doesn't return to the app.** Sign-in uses a `claude://` link, which
+is registered by the desktop entry. Install through one of the modules rather
+than `nix run`, then log out and back in.
+
+**Cowork doesn't start.** Check that both devices exist:
+
+```bash
+ls -l /dev/kvm /dev/vhost-vsock
+```
+
+If `/dev/kvm` is missing, enable virtualisation in your BIOS/UEFI. If
+`/dev/vhost-vsock` is missing, load the `vhost_vsock` kernel module (see
+[Home Manager](#home-manager)).
+
+Still stuck? [Open an issue](https://github.com/audixdev/ClaudeNix/issues) with
+your architecture, desktop environment and the output of running
+`claude-desktop` in a terminal.
+
 ## Maintaining
 
 A [GitHub Actions workflow](.github/workflows/update.yml) checks Anthropic's APT
-repository every day. When a new release is out for every architecture, it updates `packages/claude-desktop/hashes.json`,
+repository four times a day. When a new release is out for every architecture, it
+updates `packages/claude-desktop/hashes.json`,
 checks that the package still builds, and pushes the commit. It also publishes a
 [release](https://github.com/audixdev/ClaudeNix/releases) for each new version.
 
-To run it by hand, open **Actions → Update Claude Desktop → Run workflow** on
+A second [workflow](.github/workflows/ci.yml) runs on pushes to `main` and on
+pull requests. It checks formatting, runs the flake checks and builds the package
+on both architectures. To do the same checks locally:
+
+```bash
+nix fmt -- --ci
+```
+
+```bash
+nix flake check
+```
+
+To run the update by hand, open **Actions → Update Claude Desktop → Run workflow** on
 GitHub. Or locally, from the repository root:
 
 ```bash
 nix run .#update
 ```
 
-The workflow only updates Claude Desktop. Update `nixpkgs` now and then too:
+The update workflow only updates Claude Desktop. Update `nixpkgs` now and then too:
 
 ```bash
 nix flake update
@@ -137,12 +201,13 @@ nix flake update
 
 | File | Purpose |
 |---|---|
-| `flake.nix` | Flake outputs |
+| `flake.nix` | Flake outputs and checks |
 | `modules/claudenix.nix` | The `programs.claudenix` NixOS module |
 | `modules/home-manager.nix` | The `programs.claudenix` Home Manager module |
 | `packages/claude-desktop/package.nix` | How the `.deb` is turned into a Nix package |
 | `packages/claude-desktop/hashes.json` | Pinned version, and a URL and hash per architecture |
 | `packages/claude-desktop/update.py` | Updates `packages/claude-desktop/hashes.json` |
+| `.github/workflows/` | CI and the automatic updater |
 
 ## License
 
